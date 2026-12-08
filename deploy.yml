@@ -1,0 +1,63 @@
+---
+- name: Deploy the URL shortener with Docker
+  hosts: app_server
+  become: true
+
+  vars:
+    repo_url: "https://github.com/psmmastap/F26-devops-final.git"
+    repo_branch: master
+    app_dir: /opt/url-shortener
+    image_name: url-shortener
+    container_name: url-shortener
+    app_port: 3000
+    base_url: "http://{{ ansible_host }}:{{ app_port }}"
+
+  tasks:
+    # ---------- Task 1: Install Docker ----------
+    - name: Install Docker, Git, and the Docker Python library
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - git
+          - python3-docker
+        state: present
+        update_cache: true
+
+    - name: Make sure Docker is running and starts at boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    # ---------- Task 2: Clone / update the repo ----------
+    - name: Clone or update the application repository
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: "{{ repo_branch }}"
+        force: true
+      register: repo
+
+    # ---------- Task 3: Build and run ----------
+    - name: Build the Docker image from the cloned repo
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        tag: latest
+        source: build
+        build:
+          path: "{{ app_dir }}"
+        force_source: "{{ repo.changed }}"
+      register: image
+
+    - name: Run the container (recreated only when the image changed)
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}:latest"
+        state: started
+        recreate: "{{ image.changed }}"
+        restart_policy: unless-stopped
+        published_ports:
+          - "{{ app_port }}:3000"
+        env:
+          PORT: "3000"
+          BASE_URL: "{{ base_url }}"
