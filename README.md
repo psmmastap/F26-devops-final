@@ -16,6 +16,7 @@ There are three variables that can be changed inside the ansible inventory.ini f
 1. "ansible_host"
 2. "ansible_user"
 3. "ansible_ssh_private_key_file"
+
 All of these variables need to be customized to the users ansible configuration
 
 The user also needs the collection "community.docker"
