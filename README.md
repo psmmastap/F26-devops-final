@@ -74,3 +74,9 @@ Expected: `HTTP/1.1 400 Bad Request` and `{"error":"Please provide a valid HTTP 
 
 # 5. AI disclosure
 I did use Claude Opus 5.5 as an AI assistant to explain Dockerfile and Ansible yml formatting and design. It provided Dockerfile and deploy.yml content and explained how each task/step worked so that if something were to fail I could go back and examine where the issue resides. I verified these changes by manually building the image on a VM and using curl to verify that the docker container works on localhost:3000. I also ran the playbook against a test managed node VM twice to first make sure the necessary requirements are installed and then a second time to ensure the playbook verifies existing requirements. Then on the managed node I ran all 5 curl command checks which all came back successful. After reviewing the given files written by Claude and making sure they would work for my specific environment, the complete ansible playbook and dockerfile work as intended.
+
+# 6. Evidence
+Evidence of a successful deployment is in the [`proof/`](proof/) folder:
+- [`proof/playbook-first-run.png`](proof/playbook-first-run.png): first playbook run against a fresh managed node (`changed=4`: Docker installed, repository cloned, image built, container started).
+- [`proof/playbook-second-run.png`](proof/playbook-second-run.png): second run of the same playbook (`changed=0`), showing it is safe to rerun and does not create duplicate containers.
+- [`proof/curl-tests.txt`](proof/curl-tests.txt): output of all five curl tests, run on the managed node the playbook deployed to.
